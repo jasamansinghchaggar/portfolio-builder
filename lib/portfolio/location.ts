@@ -169,6 +169,13 @@ export function parseMapInput(input: string): ParseMapResult {
       }
     }
 
+    if (SHORT_LINK_HOSTS.has(url.hostname)) {
+      return {
+        ok: false,
+        error: "This Google Maps share link needs to be opened first.",
+      }
+    }
+
     const params = url.searchParams
     // `!3d!4d` is the actual place pin; `@` is only the camera centre.
     const pin = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(value)

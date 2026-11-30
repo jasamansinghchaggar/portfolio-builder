@@ -403,8 +403,10 @@ Why:
   address. Parsing `!3d!4d` (the pin) before `@` (the camera) gives a precise
   marker without geocoding.
 - `maps.app.goo.gl` short links are expanded server-side in a read-only action
-  that follows at most three Google-hosted redirects with a timeout. It never
-  writes content, so it cannot bypass revision checks.
+  that follows at most three Google-hosted redirects with a timeout. It uses
+  the server's default user agent because Google can serve an app handoff page
+  instead of an HTTP redirect to browser user agents. It never writes content,
+  so it cannot bypass revision checks.
 - The embed uses `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY` when configured and
   falls back to Google's keyless `output=embed` URL otherwise. The fallback is
   unofficial, so it is a development and setup convenience rather than the

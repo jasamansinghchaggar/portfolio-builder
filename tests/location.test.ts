@@ -81,11 +81,11 @@ describe("parseMapInput", () => {
     expect(parsed.longitude).toBe(77.2295)
   })
 
-  it("asks for a different link when a share link has no readable place", () => {
-    const parsed = parseMapInput("https://maps.app.goo.gl/abc123")
+  it("leaves short share links for the server to resolve", () => {
+    const parsed = parseMapInput("https://maps.app.goo.gl/abc123?q=ignored")
     expect(parsed.ok).toBe(false)
     if (parsed.ok) return
-    expect(parsed.error).toContain("Share")
+    expect(parsed.error).toContain("share link")
   })
 })
 

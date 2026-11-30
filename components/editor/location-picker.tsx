@@ -126,7 +126,7 @@ export function LocationPicker({
         commit(resolved)
       } catch {
         setError(
-          "Couldn't reach Google Maps. Open the map in your browser, copy the address from the address bar, and paste that instead."
+          "Couldn't reach Google Maps. Try again, or enter your business name and address."
         )
       } finally {
         setResolving(false)
