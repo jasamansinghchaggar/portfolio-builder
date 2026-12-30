@@ -810,6 +810,12 @@
   padding: clamp(3.4rem, 7vw, 5.2rem) 0;
 }
 
+/* Keep anchor targets clear of the sticky navigation bar. */
+.pf-section,
+.pf-quick {
+  scroll-margin-top: calc(84px + var(--pf-promo-height, 0px));
+}
+
 .pf-section-alt {
   background: var(--pf-alt);
 }

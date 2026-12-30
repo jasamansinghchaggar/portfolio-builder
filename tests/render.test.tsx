@@ -234,6 +234,62 @@ describe("portfolio renderer", () => {
     expect(html).toContain(`class="pf-hero"`)
   })
 
+  it("links book an appointment to the contact section when it is visible", () => {
+    const html = renderToStaticMarkup(
+      <PortfolioRenderer content={createSampleContent()} />
+    )
+    expect(html).toMatch(
+      /href="#section-contact"[^>]*>[\s\S]*?Book an appointment/
+    )
+  })
+
+  it("never leaves book an appointment pointing at a hidden contact section", () => {
+    const content = createSampleContent()
+    const contact = content.sections.find(
+      (section) => section.type === "contact"
+    )
+    if (!contact) throw new Error("Sample content needs a contact section.")
+    contact.visible = false
+
+    const html = renderToStaticMarkup(<PortfolioRenderer content={content} />)
+    expect(html).not.toContain(`id="section-contact"`)
+    expect(html).toMatch(
+      /href="https:\/\/wa\.me\/\d+\?text=[^"]*appointment[^"]*"[^>]*>[\s\S]*?Book an appointment/
+    )
+    expect(html).toContain(`id="pf-quick"`)
+  })
+
+  it("falls back to the quick actions bar when no contact channel exists", () => {
+    const content = createSampleContent()
+    const contact = content.sections.find(
+      (section) => section.type === "contact"
+    )
+    if (!contact) throw new Error("Sample content needs a contact section.")
+    contact.visible = false
+    content.basics.whatsapp = ""
+    content.basics.phone = ""
+    content.basics.email = ""
+    content.sections = content.sections.filter(
+      (section) => section.type !== "services"
+    )
+
+    const html = renderToStaticMarkup(<PortfolioRenderer content={content} />)
+    expect(html).toMatch(/href="#pf-quick"[^>]*>[\s\S]*?Book an appointment/)
+  })
+
+  it("falls back when a services CTA points at a hidden contact section", () => {
+    const content = createSampleContent()
+    const contact = content.sections.find(
+      (section) => section.type === "contact"
+    )
+    if (!contact) throw new Error("Sample content needs a contact section.")
+    contact.visible = false
+
+    const html = renderToStaticMarkup(<PortfolioRenderer content={content} />)
+    expect(html).not.toContain(`id="section-contact"`)
+    expect(html).not.toContain(`href="#section-contact"`)
+  })
+
   it("reads contact details from page details instead of legacy section fields", () => {
     const content = createSampleContent()
     content.basics.email = "studio@example.com"

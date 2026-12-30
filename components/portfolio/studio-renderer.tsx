@@ -132,6 +132,27 @@ export function StudioRenderer({
   )
   const footerName = businessName
   const firstName = ownerName.split(/\s+/)[0] || ownerName
+  // Owners can hide the Contact section, so never leave a bare #section-contact
+  // link pointing at nothing. Fall back to a real contact channel, then to the
+  // quick actions bar, which always renders.
+  const hasContactSection = sections.some(
+    (section) => section.type === "contact"
+  )
+  const contactFallbackHref =
+    whatsappHref(content) ??
+    (phone ? phoneHref(phone) : null) ??
+    (email ? `mailto:${email}` : null) ??
+    "#pf-quick"
+  const getInTouchHref = hasContactSection
+    ? "#section-contact"
+    : contactFallbackHref
+  const appointmentHref = hasContactSection
+    ? "#section-contact"
+    : (whatsappHref(
+        content,
+        `Hi ${businessName}, I'd like to book an appointment.`
+      ) ?? contactFallbackHref)
+  const appointmentExternal = appointmentHref.startsWith("http")
 
   return (
     <div
@@ -195,7 +216,7 @@ export function StudioRenderer({
                 Chat on WhatsApp
               </a>
             ) : (
-              <a className="pf-button pf-button-small" href="#section-contact">
+              <a className="pf-button pf-button-small" href={getInTouchHref}>
                 Get in touch
               </a>
             )}
@@ -283,7 +304,7 @@ export function StudioRenderer({
                 Chat on WhatsApp
               </a>
             ) : (
-              <a className="pf-button" href="#section-contact">
+              <a className="pf-button" href={getInTouchHref}>
                 <IconMail />
                 Get in touch
               </a>
@@ -297,7 +318,12 @@ export function StudioRenderer({
                 Call us
               </a>
             ) : null}
-            <a className="pf-button pf-button-ghost" href="#section-contact">
+            <a
+              className="pf-button pf-button-ghost"
+              href={appointmentHref}
+              target={appointmentExternal ? "_blank" : undefined}
+              rel={appointmentExternal ? "noopener noreferrer" : undefined}
+            >
               <IconCalendar />
               Book an appointment
             </a>
@@ -305,7 +331,7 @@ export function StudioRenderer({
         </div>
       </header>
 
-      <section className="pf-quick" aria-label="Quick actions">
+      <section className="pf-quick" id="pf-quick" aria-label="Quick actions">
         <div className="pf-shell">
           <div className="pf-quick-grid">
             {phone ? (
@@ -382,6 +408,7 @@ export function StudioRenderer({
               username={username}
               socials={socials}
               preview={preview}
+              contactFallbackHref={getInTouchHref}
             />
           ))}
         {sections.length <= 1 && !hero ? (
@@ -499,6 +526,7 @@ function StudioSection({
   username,
   socials,
   preview,
+  contactFallbackHref,
 }: {
   section: Section
   content: PortfolioContent
@@ -507,6 +535,7 @@ function StudioSection({
   username: string
   socials: SocialLinkItem[]
   preview: boolean
+  contactFallbackHref: string
 }) {
   const title = sectionLabel(section)
   const alt = index % 2 === 1
@@ -522,7 +551,10 @@ function StudioSection({
         ) : section.type === "mission" ? (
           <MissionSection section={section} title={title} />
         ) : section.type === "services" ? (
-          <ServicesSection section={section} />
+          <ServicesSection
+            section={section}
+            contactFallbackHref={contactFallbackHref}
+          />
         ) : section.type === "events" ? (
           <EventsSection section={section} title={title} />
         ) : section.type === "products" ? (
@@ -676,8 +708,20 @@ function MissionSection({
   )
 }
 
-function ServicesSection({ section }: { section: SectionOfType<"services"> }) {
-  const contactHref = section.ctaUrl.trim() || "#section-contact"
+function ServicesSection({
+  section,
+  contactFallbackHref,
+}: {
+  section: SectionOfType<"services">
+  contactFallbackHref: string
+}) {
+  const configured = section.ctaUrl.trim()
+  const contactHref =
+    !configured ||
+    (configured === "#section-contact" &&
+      contactFallbackHref !== "#section-contact")
+      ? contactFallbackHref
+      : configured
   return (
     <>
       <SectionHead

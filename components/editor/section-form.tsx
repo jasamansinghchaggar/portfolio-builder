@@ -179,8 +179,10 @@ export function SectionForm({
           >
             <p className="text-sm text-muted-foreground">
               Add a WhatsApp number or phone in Page details to show the chat
-              and call buttons. The appointment button always opens the contact
-              form.
+              and call buttons. The appointment button opens the contact form
+              when your Contact section is visible; otherwise it starts a
+              WhatsApp, call, or email request, or scrolls to the quick actions
+              bar.
             </p>
           </FormSection>
         </div>
